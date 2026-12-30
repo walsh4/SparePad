@@ -1,3 +1,5 @@
+<img src="sparepad.svg" width="96" height="96" alt="SparePad logo">
+
 # SparePad
 
 [Español](README.es.md)
