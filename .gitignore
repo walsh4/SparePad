@@ -1,0 +1,9 @@
+# Datos de cada usuario
+macros.ini
+presets/
+iconos/
+copia-driver/
+# Solo van en la descarga
+SparePad.exe
+AutoHotkey-license.txt
+*.zip
