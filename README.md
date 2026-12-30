@@ -6,6 +6,9 @@ Turn a spare USB number pad into a panel of buttons for Windows. Each key does w
 
 **SparePad is based on [AutoHotkey](https://www.autohotkey.com/)**, the free and open-source automation software for Windows. It is written in its language and runs on it. The download already includes it, so you do not have to install it.
 
+> [!NOTE]
+> **Testers wanted.** This is the first version, and it has only been tested on one Windows 11 PC with an iClever keypad. If you try it, [tell me how it went](https://github.com/walsh4/SparePad/issues), whether it works or fails: your feedback helps improve it. Please include your Windows version and keypad model.
+
 ![SparePad key map](docs/folleto/mapa-en.png)
 
 - 36 actions: open programs and websites, sound, microphone, screenshots, saved texts, windows, brightness and more.
