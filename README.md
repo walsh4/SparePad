@@ -4,6 +4,8 @@
 
 Turn a spare USB number pad into a panel of buttons for Windows. Each key does what you choose, and your main keyboard keeps typing as usual.
 
+**SparePad is based on [AutoHotkey](https://www.autohotkey.com/)**, the free and open-source automation software for Windows. It is written in its language and runs on it. The download already includes it, so you do not have to install it.
+
 ![SparePad key map](docs/folleto/mapa-en.png)
 
 - 36 actions: open programs and websites, sound, microphone, screenshots, saved texts, windows, brightness and more.

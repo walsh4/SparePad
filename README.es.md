@@ -4,6 +4,8 @@
 
 Convierte un teclado numérico USB de sobra en un panel de botones para Windows. Cada tecla hace lo que tú elijas y tu teclado principal sigue escribiendo como siempre.
 
+**SparePad está basado en [AutoHotkey](https://www.autohotkey.com/)**, el software libre de automatización para Windows. Está programado en su lenguaje y funciona gracias a él. La descarga ya lo incluye, así que no tienes que instalarlo.
+
 ![Mapa de teclas de SparePad](docs/folleto/mapa-es.png)
 
 - 36 acciones: abrir programas y webs, sonido, micrófono, capturas, textos guardados, ventanas, brillo y más.
