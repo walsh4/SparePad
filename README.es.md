@@ -27,7 +27,7 @@ Ten en cuenta que:
 
 ## Instalar
 
-1. **Descarga** el archivo `SparePad-….zip` de la [última versión](../../releases/latest). No uses «Source code»: ese no lleva `SparePad.exe`.
+1. **Descarga** el archivo `SparePad-….zip` de la [última versión](https://github.com/walsh4/SparePad/releases/latest). No uses «Source code»: ese no lleva `SparePad.exe`.
 2. **Descomprímelo** en una carpeta que no vayas a mover, por ejemplo `Documentos`. Ahí se guardan tus perfiles. Evita `Archivos de programa`, donde Windows no deja guardarlos.
 3. **Abre `SparePad.exe`.** No hay instalador ni hace falta nada más.
 4. **Si Windows avisa** de que ha protegido el equipo, es porque el programa no está firmado. Si lo has descargado de esta página, pulsa **Más información > Ejecutar de todas formas**.

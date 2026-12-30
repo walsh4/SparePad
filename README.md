@@ -27,7 +27,7 @@ Keep in mind that:
 
 ## Install
 
-1. **Download** the `SparePad-….zip` file from the [latest release](../../releases/latest). Do not use "Source code": it does not contain `SparePad.exe`.
+1. **Download** the `SparePad-….zip` file from the [latest release](https://github.com/walsh4/SparePad/releases/latest). Do not use "Source code": it does not contain `SparePad.exe`.
 2. **Extract it** to a folder you will not move, such as `Documents`. Your profiles are saved there. Avoid `Program Files`, where Windows will not let it save them.
 3. **Open `SparePad.exe`.** There is no installer and nothing else to install.
 4. **If Windows says** it protected your PC, that is because the program is not signed. If you downloaded it from this page, choose **More info > Run anyway**.
