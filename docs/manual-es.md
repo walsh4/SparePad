@@ -77,7 +77,7 @@ El color indica a qué afecta: azul verdoso, el sonido de todo Windows; verde, s
 |  | Spotify | Controla solo Spotify, aunque suene otra cosa. |
 |  | Cambiar la salida de sonido | Pasa el sonido de los altavoces a los auriculares y al revés. |
 |  | Mezclador de volumen | Abre el mezclador de Windows; otra pulsación lo cierra. |
-|  | Micrófono | Silencia o activa el micrófono. Silenciado, siempre se ve el micro tachado. |
+|  | Micrófono | Silencia o activa todos los micrófonos a la vez. Silenciados, siempre se ve el micro tachado. |
 | Hablar | Hablar con Claude | Empieza la conversación de voz; otra pulsación la cuelga. |
 |  | Hablar con Antigravity | Empieza la conversación de voz; otra pulsación la cuelga. |
 | Capturar | Recorte de pantalla | Eliges un trozo de la pantalla y se copia como imagen. |
@@ -111,6 +111,7 @@ A tener en cuenta:
 
 - **Bloquear / pánico:** los cuatro toques cierran Chrome de golpe. Se pierde lo que no estuviera guardado en sus pestañas.
 - **Escribir un texto guardado:** no guardes contraseñas. El texto queda a la vista en el archivo del perfil.
+- **Micrófono:** silencia en Windows todas las entradas de sonido activas, no solo la predeterminada, y otra pulsación las activa todas, aunque alguna ya estuviera silenciada antes. El micro tachado sale solo cuando Windows confirma que todas están silenciadas. No sustituye al botón de silencio de tu micrófono o de la llamada: SparePad no puede ver ese botón, y algún driver o programa podría no respetar el silencio de Windows.
 - **Brillo:** depende de que tu pantalla lo permita.
 - **Luz nocturna y cambio de salida de sonido:** usan vías que Microsoft no documenta. Una actualización de Windows podría romperlas.
 - **Hablar con Claude o Antigravity:** busca el botón de voz en la ventana. Hace falta tener un chat abierto.

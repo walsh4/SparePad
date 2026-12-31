@@ -77,7 +77,7 @@ The color shows what a key affects: teal is sound for all of Windows, green is S
 |  | Spotify | Controls only Spotify, even if something else is playing. |
 |  | Switch sound output | Switches the sound between speakers and headphones. |
 |  | Volume mixer | Opens the Windows mixer; press again to close it. |
-|  | Microphone | Mutes or unmutes the microphone. While muted, a crossed-out mic is always shown. |
+|  | Microphone | Mutes or unmutes every microphone at once. While they are muted, a crossed-out mic is always shown. |
 | Talk | Talk to Claude | Starts the voice conversation; press again to hang up. |
 |  | Talk to Antigravity | Starts the voice conversation; press again to hang up. |
 | Capture | Screenshot | Pick part of the screen and it is copied as an image. |
@@ -111,6 +111,7 @@ Worth knowing:
 
 - **Lock / panic:** four taps force Chrome to close. Anything not saved in its tabs is lost.
 - **Type a saved text:** do not store passwords. The text is readable in the profile file.
+- **Microphone:** mutes every active sound input in Windows, not only the default one, and the next press turns them all on, even any that were already muted. The crossed-out mic shows only when Windows confirms that all of them are muted. It does not replace the mute button on your microphone or in the call: SparePad cannot see that button, and some drivers or programs may not respect the Windows mute.
 - **Brightness:** depends on whether your screen allows it.
 - **Night light and switching sound output:** these use routes Microsoft does not document. A Windows update could break them.
 - **Talk to Claude or Antigravity:** looks for the voice button in the app window. You need a chat open.

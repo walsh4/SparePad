@@ -43,7 +43,7 @@ TECLAS := [[0x53, Tr("BloqNum"), 0, 0, 1, 1], [0x54, "/", 1, 0, 1, 1], [0x55, "*
     , [0x62, "0", 0, 4, 2, 1], [0x63, Tr("Punto"), 2, 4, 1, 1]]
 TIPOS := TrLista(["Nada", "Mezclador de volumen", "Abrir Claude", "Programa, archivo o web", "Atajo de teclado", "Volumen y multimedia", "Micrófono", "Siguiente perfil", "Hablar con Claude", "Hablar con Antigravity", "Spotify", "Bloquear / pánico", "WhatsApp", "Ver el escritorio"
     , "Recorte de pantalla", "Copiar texto de la pantalla", "Grabar la pantalla", "Historial del portapapeles", "Pegar sin formato", "Escribir un texto guardado", "Emojis y símbolos", "Dictado por voz", "Mover a la otra pantalla", "Media pantalla, izquierda", "Media pantalla, derecha", "Siempre encima", "Vista de tareas", "Cerrar la ventana", "Cambiar la salida de sonido", "Volumen del programa", "Suspender", "Administrador de tareas", "Brillo de la pantalla", "Modo claro / oscuro", "Luz nocturna", "Apagar la pantalla", "Vaciar la papelera"])
-DETALLES := TrLista(["La tecla no hace nada.", "Abre el mezclador de Windows; otra pulsación lo cierra.", "Abre Claude o lo trae delante.", "Abre lo que elijas aquí abajo.", "Pulsa por ti una combinación de teclas.", "Controla el sonido y la reproducción de todo Windows.", "Silencia o activa el micrófono. Silenciado, siempre se ve el micro tachado.", "Pasa al siguiente mapa de teclas. Está en el mismo sitio en todos los perfiles.", "Empieza la conversación de voz; otra pulsación la cuelga.", "Empieza la conversación de voz; otra pulsación la cuelga.", "Controla solo Spotify, aunque suene otra cosa.", "Mantenida 3 segundos bloquea Windows. Cuatro toques seguidos cierran Chrome.", "Abre WhatsApp; si ya está delante, lo minimiza.", "Minimiza todo; otra pulsación devuelve las ventanas."
+DETALLES := TrLista(["La tecla no hace nada.", "Abre el mezclador de Windows; otra pulsación lo cierra.", "Abre Claude o lo trae delante.", "Abre lo que elijas aquí abajo.", "Pulsa por ti una combinación de teclas.", "Controla el sonido y la reproducción de todo Windows.", "Silencia o activa todos los micrófonos a la vez. Silenciados, siempre se ve el micro tachado.", "Pasa al siguiente mapa de teclas. Está en el mismo sitio en todos los perfiles.", "Empieza la conversación de voz; otra pulsación la cuelga.", "Empieza la conversación de voz; otra pulsación la cuelga.", "Controla solo Spotify, aunque suene otra cosa.", "Mantenida 3 segundos bloquea Windows. Cuatro toques seguidos cierran Chrome.", "Abre WhatsApp; si ya está delante, lo minimiza.", "Minimiza todo; otra pulsación devuelve las ventanas."
     , "Eliges un trozo de la pantalla y se copia como imagen."
     , "Eliges un trozo de la pantalla y se copia el texto que haya, aunque sea una imagen."
     , "Abre la grabadora de Windows 11 para que elijas qué grabar."
@@ -1263,11 +1263,7 @@ Ejecutar(codigo) {
         case 30: VolumenDelPrograma(Integer(a.valor))
         case 33: CambiarBrillo(a.valor = 1 ? 10 : -10)
         case 7:
-            silenciado := AlternarMicro()
-            Encender(codigo), MirarMicro()
-            Sonar(silenciado ? "micro-off" : "micro-on")
-            ToolTip(silenciado ? Tr("Micrófono DESACTIVADO") : Tr("Micrófono activado"))
-            SetTimer(() => ToolTip(), -1500)
+            Encender(codigo), SetTimer(AvisarMicro, -1)  ; aparte: sus esperas no frenan las demás teclas
         default:
             if HERRAMIENTAS.Has(a.tipo)
                 (h := HERRAMIENTAS[a.tipo]).HasProp("teclas") ? Send(h.teclas) : (h.hacer)()
@@ -1695,22 +1691,54 @@ CopiarTextoDePantalla() {
     }
 }
 
-AlternarMicro() {
-    nuevo := !MicroMudo()
-    for papel in [0, 2]
-        ComCall(14, Micro(papel), "Int", nuevo, "Ptr", 0)
-    return nuevo
+; Interruptor de todos los micrófonos, no solo del predeterminado: una llamada puede estar usando cualquier otro.
+; Si queda alguno abierto, los silencia todos; si ya lo están todos, los activa todos. Vuelve a leerlos antes de darlo por hecho.
+AlternarMicro(leer := Micros, poner := PonerMudo, espera := 80) {
+    entradas := leer()
+    if !entradas.Length
+        throw Error(Tr("No hay ningún micrófono conectado."))
+    nuevo := !TodosMudos(entradas)
+    loop 2 {  ; el segundo intento es para los que no hayan hecho caso y los recién conectados
+        for entrada in entradas
+            try poner(entrada, nuevo)
+        Sleep(espera), entradas := leer(), hechos := 0
+        for entrada in entradas
+            hechos += entrada.mudo = nuevo
+        if hechos && hechos = entradas.Length
+            return nuevo
+    }
+    throw Error(Tr("Algún micrófono no ha cambiado. Compruébalo antes de hablar."))
 }
-MicroMudo() {
-    ComCall(15, Micro(0), "Int*", &m := 0)
-    return !!m
+TodosMudos(entradas) {
+    for entrada in entradas
+        if entrada.mudo != 1
+            return false
+    return entradas.Length > 0
 }
-Micro(papel) {  ; control de volumen del micrófono predeterminado: 0 = general, 2 = comunicaciones
+PonerMudo(entrada, si) => ComCall(14, entrada.volumen, "Int", si, "Ptr", 0)
+Micros() {  ; entradas de sonido activas. mudo: 1 sí, 0 no, -1 si no se deja leer, para no darlo nunca por silenciado
     enumerador := ComObject("{BCDE0395-E52F-467C-8E3D-C4579291692E}", "{A95664D2-9614-4F35-A746-DE8DB63617E6}")
     iid := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{5CDF2C82-841E-4546-9722-0CF74078229A}", "Ptr", iid)
-    ComCall(4, enumerador, "Int", 1, "Int", papel, "Ptr*", &p := 0), aparato := ComValue(13, p)
-    ComCall(3, aparato, "Ptr", iid, "UInt", 23, "Ptr", 0, "Ptr*", &p := 0)
-    return ComValue(13, p)
+    ComCall(3, enumerador, "Int", 1, "UInt", 1, "Ptr*", &p := 0), lista := ComValue(13, p)
+    ComCall(3, lista, "UInt*", &cuantos := 0), entradas := []
+    loop cuantos {
+        entrada := {volumen: 0, mudo: -1}, entradas.Push(entrada)
+        try {
+            ComCall(4, lista, "UInt", A_Index - 1, "Ptr*", &p := 0), aparato := ComValue(13, p)
+            ComCall(3, aparato, "Ptr", iid, "UInt", 23, "Ptr", 0, "Ptr*", &p := 0), entrada.volumen := ComValue(13, p)
+            ComCall(15, entrada.volumen, "Int*", &m := 0), entrada.mudo := !!m
+        }
+    }
+    return entradas
+}
+AvisarMicro() {
+    try {
+        silenciado := AlternarMicro(), Sonar(silenciado ? "micro-off" : "micro-on")
+        ToolTip(silenciado ? Tr("Todos los micrófonos SILENCIADOS") : Tr("Todos los micrófonos activados"))
+        SetTimer(() => ToolTip(), -1500)
+    } catch as e
+        ToolTip(e.Message), SetTimer(() => ToolTip(), -5000)
+    MirarMicro()
 }
 ; Micrófono tachado sobre el reloj, para cuando la ventana no está a la vista. Los clics lo atraviesan.
 CrearAvisoMicro() {
@@ -1725,7 +1753,7 @@ CrearAvisoMicro() {
 MirarMicro() {
     global mudo
     ahora := false
-    try ahora := MicroMudo()  ; sin micrófono conectado no hay nada que tachar
+    try ahora := TodosMudos(Micros())  ; sin micrófono conectado no hay nada que tachar
     if ahora != mudo {
         mudo := ahora
         for t in TECLAS
@@ -2079,6 +2107,15 @@ Prueba() {
     DirDelete(CARPETA, true)
     global mudo := true, tachado := Glifo({tipo: 7}), mudo := false
     casos.Push(tachado = Chr(0xEC54) && Glifo({tipo: 7}) = Chr(0xE720))
+    ; Micrófono: con entradas de mentira, para no tocar las de verdad. Cada una es [mudo, veces que ignora la orden].
+    for caso in [[[[0, 0]], 1], [[[1, 0]], 0], [[[0, 0], [0, 0], [0, 0]], 1], [[[1, 0], [1, 0]], 0]
+        , [[[1, 0], [0, 0]], 1]    ; el predeterminado ya mudo y otro abierto: silencia, no activa
+        , [[[0, 0], [0, 1]], 1], [[[1, 1], [1, 0]], 0]    ; hace caso al segundo intento
+        , [[], "error"], [[[0, 0], [0, 9]], "error"], [[[1, 0], [1, 9]], "error"], [[[0, 0], [-1, 9]], "error"]]  ; ninguna, no obedece, no se deja leer
+        casos.Push(ProbarMicro(caso[1]) = caso[2])
+    casos.Push(ProbarMicro([[0, 0]], [[0, 0]]) = 1, ProbarMicro([[0, 0]], [[0, 9]]) = "error"    ; se conecta otro a mitad
+        , ProbarMicro([[0, 0], [0, 9]], , 1) = 1, ProbarMicro([[0, 0]], , 1) = "error")    ; se desconecta el último a mitad
+    casos.Push(!TodosMudos([]) && !TodosMudos([{mudo: 1}, {mudo: 0}]) && !TodosMudos([{mudo: 1}, {mudo: -1}]) && TodosMudos([{mudo: 1}, {mudo: 1}]))
     casos.Push(Mezclar(0x10203040, 0xE62F6FED, 0) = 0x10203040 && Mezclar(0x10203040, 0xE62F6FED, 1) = 0xE62F6FED)
     ; El azul aguanta 3 s y luego baja hasta apagarse.
     brillo[1] := A_TickCount - 2500, brillo[2] := A_TickCount - 3300, brillo[3] := A_TickCount - 3700
@@ -2123,4 +2160,28 @@ Prueba() {
         if !ok
             return i
     return 0
+}
+ProbarMicro(estados, llegan := [], sevan := 0) {  ; lo que hace AlternarMicro con esas entradas: 1 silencia, 0 activa, "error" no lo da por hecho
+    entradas := [], lecturas := 0
+    Meter(estados)
+    try return AlternarMicro(Leer, Poner, 0)
+    catch
+        return "error"
+    Meter(nuevas) {
+        for e in nuevas
+            entradas.Push({mudo: e[1], ignora: e[2]})
+    }
+    Leer() {
+        if ++lecturas = 2 {
+            Meter(llegan)
+            loop sevan
+                entradas.Pop()
+        }
+        return entradas.Clone()
+    }
+    Poner(entrada, si) {
+        if entrada.ignora-- > 0
+            throw Error("no obedece")
+        entrada.mudo := si
+    }
 }
